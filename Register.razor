@@ -1,0 +1,393 @@
+@page "/register"
+@page "/register/{UserId:int}"
+@inject UserService UserService
+@inject NavigationManager Navigation
+
+<PageTitle>@(IsEditing ? "Editar Usuario" : "Registro de Usuario")</PageTitle>
+
+<div class="container-fluid py-4">
+    <!-- Header Section -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800">
+                @if (IsEditing)
+                {
+                    <i class="bi bi-pencil-square me-2"></i>@EditTitle
+                }
+                else
+                {
+                    <i class="bi bi-person-plus-fill me-2"></i>@RegisterTitle
+                }
+            </h1>
+            <p class="text-muted mt-1">@(IsEditing ? "Modifica la información del usuario" : "Registra un nuevo usuario en el sistema")</p>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-outline-secondary" @onclick="NavigateToUsers">
+                <i class="bi bi-arrow-left me-1"></i>Volver a Usuarios
+            </button>
+            <button class="btn btn-outline-info" @onclick="NavigateToHome">
+                <i class="bi bi-house me-1"></i>Inicio
+            </button>
+        </div>
+    </div>
+
+    <!-- Form Card -->
+    <div class="row justify-content-center">
+        <div class="col-xl-8 col-lg-10">
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-gradient-primary text-white py-4">
+                    <div class="d-flex align-items-center">
+                        <div class="avatar-circle bg-white text-primary me-3">
+                            @if (IsEditing)
+                            {
+                                <i class="bi bi-pencil-square fs-4"></i>
+                            }
+                            else
+                            {
+                                <i class="bi bi-person-plus-fill fs-4"></i>
+                            }
+                        </div>
+                        <div>
+                            <h4 class="mb-0">@(IsEditing ? "Editar Usuario" : "Nuevo Usuario")</h4>
+                            <small>@(IsEditing ? "Actualiza la información del usuario seleccionado" : "Completa el formulario para registrar un nuevo usuario")</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body p-5">
+                    @if (showSuccessModal)
+                    {
+                        <!-- Success Modal -->
+                        <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.6);">
+                            <div class="modal-dialog modal-dialog-centered">
+                                <div class="modal-content border-0 shadow-lg">
+                                    <div class="modal-header bg-gradient-success text-white border-0">
+                                        <div class="d-flex align-items-center">
+                                            <div class="avatar-circle bg-white text-success me-3">
+                                                <i class="bi bi-check-circle-fill fs-4"></i>
+                                            </div>
+                                            <div>
+                                                <h5 class="modal-title mb-0">@(IsEditing ? "Usuario Actualizado" : "Registro Exitoso")</h5>
+                                            </div>
+                                        </div>
+                                        <button type="button" class="btn-close btn-close-white" @onclick="CloseModal"></button>
+                                    </div>
+                                    <div class="modal-body p-4">
+                                        <div class="text-center mb-3">
+                                            <i class="bi bi-check-circle-fill text-success fs-1"></i>
+                                        </div>
+                                        <p class="text-center mb-3">@(IsEditing ? "Usuario actualizado correctamente:" : "Usuario registrado correctamente:")</p>
+                                        <div class="bg-light rounded p-3">
+                                            <div class="row">
+                                                <div class="col-sm-4"><strong>Nombre:</strong></div>
+                                                <div class="col-sm-8">@registeredUser?.Name</div>
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-sm-4"><strong>Email:</strong></div>
+                                                <div class="col-sm-8">@registeredUser?.Email</div>
+                                            </div>
+                                            @if (!IsEditing)
+                                            {
+                                                <div class="row">
+                                                    <div class="col-sm-4"><strong>Registrado:</strong></div>
+                                                    <div class="col-sm-8">@registeredUser?.RegistrationDate.ToString("dd/MM/yyyy HH:mm")</div>
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer border-0">
+                                        <button type="button" class="btn btn-secondary" @onclick="CloseModal">
+                                            <i class="bi bi-x-circle me-1"></i>Cerrar
+                                        </button>
+                                        @if (!IsEditing)
+                                        {
+                                            <button type="button" class="btn btn-primary" @onclick="RegisterAnotherUser">
+                                                <i class="bi bi-person-plus me-1"></i>Registrar Otro
+                                            </button>
+                                        }
+                                        <button type="button" class="btn btn-success" @onclick="NavigateToUsers">
+                                            <i class="bi bi-people me-1"></i>Ver Usuarios
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+
+                    <EditForm Model="@user" OnValidSubmit="HandleValidSubmit" class="needs-validation" novalidate>
+                        <DataAnnotationsValidator />
+                        <ValidationSummary class="alert alert-danger border-0 shadow-sm" />
+
+                        <!-- Name Field -->
+                        <div class="form-group mb-4">
+                            <label for="name" class="form-label fw-bold text-dark">
+                                <i class="bi bi-person-fill me-2 text-primary"></i>Nombre Completo
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0">
+                                    <i class="bi bi-person text-muted"></i>
+                                </span>
+                                <InputText id="name" @bind-Value="user.Name"
+                                          class="form-control border-start-0 ps-0"
+                                          placeholder="Ingresa el nombre completo" />
+                            </div>
+                            <ValidationMessage For="@(() => user.Name)" class="text-danger mt-1" />
+                        </div>
+
+                        <!-- Email Field -->
+                        <div class="form-group mb-4">
+                            <label for="email" class="form-label fw-bold text-dark">
+                                <i class="bi bi-envelope-fill me-2 text-primary"></i>Correo Electronico
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0">
+                                    <i class="bi bi-envelope text-muted"></i>
+                                </span>
+                                <InputText id="email" @bind-Value="user.Email" type="email"
+                                          class="form-control border-start-0 ps-0"
+                                          placeholder="usuario@ejemplo.com" />
+                            </div>
+                            <ValidationMessage For="@(() => user.Email)" class="text-danger mt-1" />
+                        </div>
+
+                        <!-- Password Field -->
+                        <div class="form-group mb-4">
+                            <label for="password" class="form-label fw-bold text-dark">
+                                <i class="bi bi-lock-fill me-2 text-primary"></i>Contrasena
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0">
+                                    <i class="bi bi-lock text-muted"></i>
+                                </span>
+                                <InputText id="password" @bind-Value="user.Password" type="password"
+                                          class="form-control border-start-0 ps-0"
+                                          placeholder="@(IsEditing ? "Nueva contrasena (opcional)" : "Minimo 6 caracteres")" />
+                            </div>
+                            <ValidationMessage For="@(() => user.Password)" class="text-danger mt-1" />
+                            @if (IsEditing)
+                            {
+                                <small class="text-muted">Deja vacio para mantener la contrasena actual</small>
+                            }
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-flex gap-3 pt-3">
+                            <button type="submit" class="btn btn-primary btn-lg flex-fill" disabled="@isSubmitting">
+                                @if (isSubmitting)
+                                {
+                                    <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                                    @ButtonText
+                                }
+                                else
+                                {
+                                    <i class="bi bi-check-circle-fill me-2"></i>
+                                    @ButtonText
+                                }
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary btn-lg" @onclick="NavigateToUsers">
+                                <i class="bi bi-x-circle me-2"></i>Cancelar
+                            </button>
+                        </div>
+                    </EditForm>
+                </div>
+            </div>
+
+            <!-- Stats Footer -->
+            <div class="row mt-4">
+                <div class="col-md-6">
+                    <div class="card border-left-info shadow h-100">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                        Total de Usuarios
+                                    </div>
+                                    <div class="h5 mb-0 font-weight-bold text-gray-800">@totalUsers</div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="bi bi-people-fill fa-2x text-gray-300"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card border-left-success shadow h-100">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                        @((IsEditing ? "Usuario Actual" : "Nuevo Usuario"))
+                                    </div>
+                                    <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                        @(IsEditing ? $"ID: {user.Id}" : "Registro")
+                                    </div>
+                                </div>
+                                <div class="col-auto">
+                                    @if (IsEditing)
+                                    {
+                                        <i class="bi bi-pencil-square fa-2x text-gray-300"></i>
+                                    }
+                                    else
+                                    {
+                                        <i class="bi bi-person-plus-fill fa-2x text-gray-300"></i>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public int? UserId { get; set; }
+
+    private User user = new();
+    private bool showSuccessModal = false;
+    private User? registeredUser;
+    private bool isSubmitting = false;
+    private int totalUsers = 0;
+    private bool IsEditing => UserId.HasValue;
+
+    private string ButtonText => isSubmitting
+        ? (IsEditing ? "Actualizando..." : "Registrando...")
+        : (IsEditing ? "Actualizar Usuario" : "Registrar Usuario");
+
+    private string EditTitle => "Editar Usuario";
+    private string RegisterTitle => "Registro de Usuario";
+
+    protected override async Task OnInitializedAsync()
+    {
+        await UpdateTotalUsers();
+
+        if (IsEditing && UserId.HasValue)
+        {
+            await LoadUserForEditing(UserId.Value);
+        }
+    }
+
+    private async Task LoadUserForEditing(int userId)
+    {
+        var existingUser = await UserService.GetUserByIdAsync(userId);
+        if (existingUser != null)
+        {
+            user = new User
+            {
+                Id = existingUser.Id,
+                Name = existingUser.Name,
+                Email = existingUser.Email,
+                Password = string.Empty, // No mostrar contrasena por seguridad
+                RegistrationDate = existingUser.RegistrationDate
+            };
+        }
+        else
+        {
+            Navigation.NavigateTo("/users");
+        }
+    }
+
+    private async Task HandleValidSubmit()
+    {
+        isSubmitting = true;
+
+        try
+        {
+            if (IsEditing)
+            {
+                await HandleUpdate();
+            }
+            else
+            {
+                await HandleRegistration();
+            }
+        }
+        finally
+        {
+            isSubmitting = false;
+        }
+    }
+
+    private async Task HandleRegistration()
+    {
+        // Verificar si el email ya existe
+        var existingUser = await UserService.GetUserByEmailAsync(user.Email);
+        if (existingUser != null)
+        {
+            return;
+        }
+
+        var success = await UserService.RegisterUserAsync(user);
+
+        if (success)
+        {
+            registeredUser = new User
+            {
+                Name = user.Name,
+                Email = user.Email,
+                Password = user.Password,
+                RegistrationDate = DateTime.Now
+            };
+
+            showSuccessModal = true;
+            user = new User(); // Limpiar formulario
+            await UpdateTotalUsers();
+        }
+    }
+
+    private async Task HandleUpdate()
+    {
+        // Si la contrasena esta vacia, mantener la actual
+        var userToUpdate = new User
+        {
+            Id = user.Id,
+            Name = user.Name,
+            Email = user.Email,
+            Password = string.IsNullOrEmpty(user.Password) ? await GetCurrentPassword() : user.Password,
+            RegistrationDate = user.RegistrationDate
+        };
+
+        var success = await UserService.UpdateUserAsync(userToUpdate);
+
+        if (success)
+        {
+            registeredUser = userToUpdate;
+            showSuccessModal = true;
+        }
+    }
+
+    private async Task<string> GetCurrentPassword()
+    {
+        var currentUser = await UserService.GetUserByIdAsync(user.Id);
+        return currentUser?.Password ?? string.Empty;
+    }
+
+    private async Task UpdateTotalUsers()
+    {
+        totalUsers = await UserService.GetTotalUsersAsync();
+    }
+
+    private void CloseModal()
+    {
+        showSuccessModal = false;
+        registeredUser = null;
+    }
+
+    private void RegisterAnotherUser()
+    {
+        showSuccessModal = false;
+        registeredUser = null;
+        user = new User();
+    }
+
+    private void NavigateToUsers()
+    {
+        Navigation.NavigateTo("/users");
+    }
+
+    private void NavigateToHome()
+    {
+        Navigation.NavigateTo("/");
+    }
+}

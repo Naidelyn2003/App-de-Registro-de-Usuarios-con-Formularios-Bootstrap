@@ -1,0 +1,283 @@
+@page "/users"
+@inject UserService UserService
+@inject NavigationManager Navigation
+
+<PageTitle>Usuarios Registrados</PageTitle>
+
+<div class="container-fluid py-4">
+    <!-- Header Section -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800">
+                <i class="bi bi-people-fill me-2"></i>Usuarios Registrados
+            </h1>
+            <p class="text-muted mt-1">Gestiona todos los usuarios del sistema</p>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-outline-primary" @onclick="NavigateToRegister">
+                <i class="bi bi-person-plus me-1"></i>Registrar Nuevo Usuario
+            </button>
+            <button class="btn btn-outline-secondary" @onclick="RefreshUsers">
+                <i class="bi bi-arrow-clockwise me-1"></i>Actualizar
+            </button>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-left-primary shadow h-100">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                Total de Usuarios
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@users.Count</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="bi bi-people-fill fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-left-success shadow h-100">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                Usuarios Activos
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@users.Count</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="bi bi-check-circle-fill fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-left-info shadow h-100">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                Nuevos Hoy
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@users.Count(u => u.RegistrationDate.Date == DateTime.Today)</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="bi bi-calendar-plus fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-left-warning shadow h-100">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                Esta Semana
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@users.Count(u => u.RegistrationDate >= DateTime.Now.AddDays(-7))</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="bi bi-calendar-week fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Users Table -->
+    <div class="card shadow">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">
+                <i class="bi bi-table me-1"></i>Lista de Usuarios
+            </h6>
+        </div>
+        <div class="card-body">
+            @if (users.Count == 0)
+            {
+                <div class="text-center py-5">
+                    <i class="bi bi-people fa-4x text-muted mb-3"></i>
+                    <h4 class="text-muted">No hay usuarios registrados</h4>
+                    <p class="text-muted">Registra el primer usuario para comenzar</p>
+                    <button class="btn btn-primary" @onclick="NavigateToRegister">
+                        <i class="bi bi-person-plus me-1"></i>Registrar Primer Usuario
+                    </button>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th><i class="bi bi-hash me-1"></i>ID</th>
+                                <th><i class="bi bi-person me-1"></i>Nombre</th>
+                                <th><i class="bi bi-envelope me-1"></i>Email</th>
+                                <th><i class="bi bi-calendar me-1"></i>Fecha de Registro</th>
+                                <th><i class="bi bi-gear me-1"></i>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var user in users)
+                            {
+                                <tr>
+                                    <td class="align-middle">#@user.Id</td>
+                                    <td class="align-middle">
+                                        <div class="d-flex align-items-center">
+                                            <div class="avatar-circle bg-primary text-white me-2">
+                                                @user.Name.Substring(0, 1).ToUpper()
+                                            </div>
+                                            <strong>@user.Name</strong>
+                                        </div>
+                                    </td>
+                                    <td class="align-middle">@user.Email</td>
+                                    <td class="align-middle">
+                                        <span class="badge bg-light text-dark">
+                                            <i class="bi bi-calendar-event me-1"></i>
+                                            @user.RegistrationDate.ToString("dd/MM/yyyy")
+                                        </span>
+                                        <br>
+                                        <small class="text-muted">@user.RegistrationDate.ToString("HH:mm")</small>
+                                    </td>
+                                    <td class="align-middle">
+                                        <div class="btn-group" role="group">
+                                            <button class="btn btn-sm btn-outline-primary" @onclick="() => EditUser(user.Id)" title="Editar Usuario">
+                                                <i class="bi bi-pencil-square"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-danger" @onclick="() => ShowDeleteModal(user)" title="Eliminar Usuario">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+@if (showDeleteModal && userToDelete != null)
+{
+    <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title">
+                        <i class="bi bi-exclamation-triangle me-2"></i>@DeleteTitle
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" @onclick="CloseDeleteModal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>@DeleteMessage <strong>@userToDelete.Name</strong>?</p>
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        <strong>Advertencia:</strong> @DeleteWarning
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-3"><strong>Nombre:</strong></div>
+                        <div class="col-sm-9">@userToDelete.Name</div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-3"><strong>Email:</strong></div>
+                        <div class="col-sm-9">@userToDelete.Email</div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" @onclick="CloseDeleteModal">Cancelar</button>
+                    <button type="button" class="btn btn-danger" @onclick="DeleteUser" disabled="@isDeleting">
+                        @if (isDeleting)
+                        {
+                            <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+                            @DeletingText
+                        }
+                        else
+                        {
+                            <i class="bi bi-trash me-1"></i>@DeleteButtonText
+                        }
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private List<User> users = new();
+    private bool showDeleteModal = false;
+    private User? userToDelete;
+    private bool isDeleting = false;
+
+    private string DeleteTitle => "Confirmar Eliminacion";
+    private string DeleteMessage => "Estas seguro de que deseas eliminar al usuario";
+    private string DeleteWarning => "Esta accion no se puede deshacer.";
+    private string DeleteButtonText => "Eliminar Usuario";
+    private string DeletingText => "Eliminando...";
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadUsers();
+    }
+
+    private async Task LoadUsers()
+    {
+        users = await UserService.GetUsersAsync();
+    }
+
+    private async Task RefreshUsers()
+    {
+        await LoadUsers();
+        StateHasChanged();
+    }
+
+    private void NavigateToRegister()
+    {
+        Navigation.NavigateTo("/register");
+    }
+
+    private void EditUser(int userId)
+    {
+        Navigation.NavigateTo($"/register/{userId}");
+    }
+
+    private void ShowDeleteModal(User user)
+    {
+        userToDelete = user;
+        showDeleteModal = true;
+    }
+
+    private void CloseDeleteModal()
+    {
+        showDeleteModal = false;
+        userToDelete = null;
+    }
+
+    private async Task DeleteUser()
+    {
+        if (userToDelete == null) return;
+
+        isDeleting = true;
+        var success = await UserService.DeleteUserAsync(userToDelete.Id);
+
+        if (success)
+        {
+            await LoadUsers();
+            CloseDeleteModal();
+        }
+
+        isDeleting = false;
+    }
+}
